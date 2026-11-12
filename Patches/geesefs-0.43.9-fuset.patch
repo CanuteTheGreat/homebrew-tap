@@ -70,10 +70,10 @@ index 63f6c97..a3a602e 100644
  
 diff --git a/core/goofys_cgofuse.go b/core/goofys_cgofuse.go
 new file mode 100644
-index 0000000..09b7c94
+index 0000000..4d1e663
 --- /dev/null
 +++ b/core/goofys_cgofuse.go
-@@ -0,0 +1,1103 @@
+@@ -0,0 +1,1118 @@
 +// Copyright 2021 Yandex LLC
 +//
 +// Licensed under the Apache License, Version 2.0 (the "License");
@@ -180,6 +180,21 @@ index 0000000..09b7c94
 +	const TOTAL_SPACE = 1 * 1024 * 1024 * 1024 * 1024 * 1024 // 1PB
 +	const TOTAL_BLOCKS = TOTAL_SPACE / BLOCK_SIZE
 +	const INODES = 1 * 1000 * 1000 * 1000 // 1 billion
++	if runtime.GOOS == "darwin" {
++		// FUSE-T truncates block counts to 32 bits: 1PB reads as 0 bytes
++		// free and Finder then refuses to copy files in. Report 8TB.
++		const MAX_BLOCKS = 0x7fffffff
++		stat.Bsize = BLOCK_SIZE
++		stat.Frsize = BLOCK_SIZE
++		stat.Blocks = MAX_BLOCKS
++		stat.Bfree = MAX_BLOCKS
++		stat.Bavail = MAX_BLOCKS
++		stat.Files = INODES
++		stat.Ffree = INODES
++		stat.Favail = INODES
++		stat.Namemax = 255
++		return 0
++	}
 +	stat.Bsize = BLOCK_SIZE
 +	stat.Frsize = BLOCK_SIZE
 +	stat.Blocks = TOTAL_BLOCKS

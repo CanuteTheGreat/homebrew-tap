@@ -13,7 +13,7 @@ class Geesefs < Formula
   # the macFUSE kernel extension. Also on the Forgejo fork, branch darwin-fuse-t.
   patch do
     url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Patches/geesefs-0.43.9-fuset.patch"
-    sha256 "107708fef040c69a6c69076b9b69ced8e6bef5306d0476296ef5fd5d4af5c0dd"
+    sha256 "958523a3cf926cba94c80356c33d4187d96752714c02f600f52b3ed5aa30251b"
   end
 
   def install
