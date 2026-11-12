@@ -6,16 +6,30 @@ class Geesefs < Formula
   license "Apache-2.0"
 
   depends_on "go" => :build
+  depends_on :macos
+
+  # Adds a `fuset` build tag: mount through the cgofuse frontend (the one
+  # used for Windows/WinFsp) on FUSE-T instead of jacobsa/fuse, which needs
+  # the macFUSE kernel extension. Also on the Forgejo fork, branch darwin-fuse-t.
+  patch do
+    url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Patches/geesefs-0.43.9-fuset.patch"
+    sha256 "28c7f10d0e99f375aee9aaa243d2918e8297d0e27c4886515893464b920cb068"
+  end
 
   def install
-    ENV["CGO_ENABLED"] = "0"
-    system "go", "build", *std_go_args(ldflags: "-s -w -X main.Version=#{version}")
+    # cgofuse dlopens /usr/local/lib/libfuse-t.dylib at run time and only
+    # needs the FUSE-T headers at build time (/usr/local/include/fuse).
+    odie "FUSE-T is required: brew install --cask macos-fuse-t/cask/fuse-t" unless File.exist?("/usr/local/include/fuse/fuse.h")
+
+    ENV["CGO_ENABLED"] = "1"
+    system "go", "build", "-tags", "fuset", *std_go_args(ldflags: "-s -w -X main.Version=#{version}")
   end
 
   def caveats
     <<~EOS
-      geesefs needs a FUSE implementation on macOS. This tap does not install one;
-      use FUSE-T (brew install --cask macos-fuse-t/homebrew-cask/fuse-t).
+      Built with the cgofuse frontend on FUSE-T (no kernel extension, no macFUSE).
+      FUSE-T must be installed first:
+        brew install --cask macos-fuse-t/cask/fuse-t
     EOS
   end
 
