@@ -1,8 +1,8 @@
 class CtgMacCiRunner < Formula
   desc "Forgejo CI runner for a personal Mac: only on the home LAN (not VPN), on AC, idle"
   homepage "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap"
-  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.0.1.tar.gz"
-  sha256 "666f5fa219636ca1a6bd71271c55ae944c1553535a58742e48bf705d712f8130"
+  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.0.2.tar.gz"
+  sha256 "7c04e0787300fb36c8755c08c1a24146fe94934cc4d1a73c77c358282569e45e"
   license "Apache-2.0"
 
   depends_on "forgejo-runner"
@@ -37,11 +37,12 @@ class CtgMacCiRunner < Formula
       Gate and sizing: #{etc}/ctg-mac-ci/gate.conf (pinned home router MAC, idle minutes, VM size)
       Registration token (not managed here): ctg-mac-ci-token-fetch <one-shot URL> stores it root:wheel 600.
       Start: brew services start ctg-mac-ci-runner     Check: ctg-mac-ci-daemon status
-      Labels offered: macos-arm64 (native), linux-any + linux-arm64 (Lima VM per job).
+      Labels offered: macos-arm64 (native), arm64 + linux-arm64 (Lima VM per job; never linux-any).
     EOS
   end
 
   test do
     system "sh", "#{opt_prefix}/test/test-gate.sh"
+    system "sh", "#{opt_prefix}/test/test-register.sh"
   end
 end
