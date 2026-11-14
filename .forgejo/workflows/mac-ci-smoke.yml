@@ -1,0 +1,10 @@
+name: mac-ci-smoke
+on:
+  workflow_dispatch:
+jobs:
+  native-macos:
+    runs-on: macos-arm64
+    steps:
+      - run: |
+          uname -srm; sw_vers -productVersion; hostname
+          /opt/homebrew/bin/ctg-mac-ci-gate --active || true
