@@ -17,7 +17,7 @@ class CtgMacCiRunner < Formula
     (etc/"ctg-mac-ci").mkpath
     conf = etc/"ctg-mac-ci/gate.conf"
     # a 1.0.x conf (idle-minutes gate, 60 s polls) is replaced; the pinned home-router MAC is the same in the new one
-    conf.write(File.read("etc/gate.conf")) if !conf.exist? || conf.read.include?("IDLE_MIN")
+    File.write(conf, File.read("etc/gate.conf")) if !conf.exist? || conf.read.include?("IDLE_MIN")
   end
 
   # One launchd job: the daemon polls the gate (15 s idle / 5 s running) and starts, freezes or cancels the VM runners itself. It holds a
