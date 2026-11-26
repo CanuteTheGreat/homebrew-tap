@@ -1,8 +1,8 @@
 class CtgMacCiRunner < Formula
   desc "Forgejo CI runner VMs for a personal Mac: only at home, on AC, screen locked; all work in VMs"
   homepage "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap"
-  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.1.2.tar.gz"
-  sha256 "6e2940d855540d00954dcb98f6050fe9aefc358139617710d7c3f5ce2a69ee68"
+  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.1.3.tar.gz"
+  sha256 "d17af794a0fa8627cd965dea97594ba4c5fb0a96b4be46eccc845ee4f7835718"
   license "Apache-2.0"
 
   depends_on "forgejo-runner"
@@ -40,7 +40,7 @@ class CtgMacCiRunner < Formula
       Gate and sizing: #{etc}/ctg-mac-ci/gate.conf (pinned home router MAC, idle minutes, VM size)
       Registration token (not managed here): ctg-mac-ci-token-fetch <one-shot URL> stores it root:wheel 600.
       Start: brew services start ctg-mac-ci-runner     Check: ctg-mac-ci-daemon status
-      Labels offered: macos-arm64 (Tart macOS VM per job), arm64 + linux-arm64 (Lima VM per job, VM_SLOTS=2 at once; never linux-any).
+      Labels offered: macos-arm64 + macos-xcode-arm64 (Tart macOS VM with Xcode per job), arm64 + linux-arm64 (Lima VM per job, VM_SLOTS=2 at once; never linux-any).
       Everything lives in #{var}/ctg-mac-ci (VMs, caches, runner identities); remove it with: ctg-mac-ci-daemon purge
     EOS
   end
