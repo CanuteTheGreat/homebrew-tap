@@ -1,8 +1,8 @@
 class CtgMacCiRunner < Formula
   desc "Forgejo CI runner VMs for a personal Mac: only at home, on AC, screen locked; all work in VMs"
   homepage "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap"
-  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.1.0.tar.gz"
-  sha256 "b841a9497506aa70cbfc6f273d82f84460e784f3307b776cfa3afb90682b231a"
+  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.1.1.tar.gz"
+  sha256 "67bf1950017b5f57834cfd830f8f8e19506ab77b5a9206e06aa1e10e8674a686"
   license "Apache-2.0"
 
   depends_on "forgejo-runner"
@@ -15,7 +15,9 @@ class CtgMacCiRunner < Formula
     libexec.install Dir["libexec/*"]
     prefix.install "vm", "test", "README.md"
     (etc/"ctg-mac-ci").mkpath
-    (etc/"ctg-mac-ci/gate.conf").write(File.read("etc/gate.conf")) unless (etc/"ctg-mac-ci/gate.conf").exist?
+    conf = etc/"ctg-mac-ci/gate.conf"
+    # a 1.0.x conf (idle-minutes gate, 60 s polls) is replaced; the pinned home-router MAC is the same in the new one
+    conf.write(File.read("etc/gate.conf")) if !conf.exist? || conf.read.include?("IDLE_MIN")
   end
 
   # One launchd job: the daemon polls the gate (15 s idle / 5 s running) and starts, freezes or cancels the VM runners itself. It holds a
