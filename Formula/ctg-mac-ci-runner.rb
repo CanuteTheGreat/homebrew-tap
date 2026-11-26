@@ -1,12 +1,13 @@
 class CtgMacCiRunner < Formula
-  desc "Forgejo CI runner for a personal Mac: only on the home LAN (not VPN), on AC, idle"
+  desc "Forgejo CI runner VMs for a personal Mac: only at home, on AC, screen locked; all work in VMs"
   homepage "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap"
-  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.0.5.tar.gz"
-  sha256 "5b664a403c67c7000e0a5de6bf6cb790143cc6f397aa353f886cb384b9423596"
+  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.1.0.tar.gz"
+  sha256 "b841a9497506aa70cbfc6f273d82f84460e784f3307b776cfa3afb90682b231a"
   license "Apache-2.0"
 
   depends_on "forgejo-runner"
   depends_on "lima"
+  depends_on "openai/tools/tart"
   depends_on :macos
 
   def install
@@ -17,8 +18,8 @@ class CtgMacCiRunner < Formula
     (etc/"ctg-mac-ci/gate.conf").write(File.read("etc/gate.conf")) unless (etc/"ctg-mac-ci/gate.conf").exist?
   end
 
-  # One launchd job: the daemon polls the gate and starts/drains the runners itself. It holds no power
-  # assertion, so it never keeps the Mac awake. The registration token is NOT part of this formula
+  # One launchd job: the daemon polls the gate (15 s idle / 5 s running) and starts, freezes or cancels the VM runners itself. It holds a
+  # caffeinate -i only while a job runs and the gate holds, so it never keeps the Mac awake otherwise. The registration token is NOT part of this formula
   # (/usr/local/etc/ctg-mac-ci/registration-token, root:wheel 600, read via sudo -n).
   service do
     run [opt_bin/"ctg-mac-ci-daemon", "run"]
@@ -37,13 +38,14 @@ class CtgMacCiRunner < Formula
       Gate and sizing: #{etc}/ctg-mac-ci/gate.conf (pinned home router MAC, idle minutes, VM size)
       Registration token (not managed here): ctg-mac-ci-token-fetch <one-shot URL> stores it root:wheel 600.
       Start: brew services start ctg-mac-ci-runner     Check: ctg-mac-ci-daemon status
-      Labels offered: macos-arm64 (native), arm64 + linux-arm64 (Lima VM per job, VM_SLOTS=2 at once; never linux-any).
+      Labels offered: macos-arm64 (Tart macOS VM per job), arm64 + linux-arm64 (Lima VM per job, VM_SLOTS=2 at once; never linux-any).
+      Everything lives in #{var}/ctg-mac-ci (VMs, caches, runner identities); remove it with: ctg-mac-ci-daemon purge
     EOS
   end
 
   test do
     system "sh", "#{opt_prefix}/test/test-gate.sh"
     system "sh", "#{opt_prefix}/test/test-register.sh"
-    system "sh", "#{opt_prefix}/test/test-slots.sh"
+    system "sh", "#{opt_prefix}/test/test-daemon.sh"
   end
 end
