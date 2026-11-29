@@ -1,8 +1,8 @@
 class CtgMacCiRunner < Formula
   desc "Forgejo CI runner VMs for a personal Mac: only at home, on AC, screen locked; all work in VMs"
   homepage "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap"
-  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.1.7.tar.gz"
-  sha256 "a7f380783244d7a557354bed243cf4665e16be2bce3de2723dc5a1e8d145571b"
+  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.1.8.tar.gz"
+  sha256 "3bd7e26e761805fe43ed8329e25e75e788db9fde094ff2c920ddea93ca831ba1"
   license "Apache-2.0"
 
   depends_on "forgejo-runner"
@@ -49,5 +49,6 @@ class CtgMacCiRunner < Formula
     system "sh", "#{opt_prefix}/test/test-gate.sh"
     system "sh", "#{opt_prefix}/test/test-register.sh"
     system "sh", "#{opt_prefix}/test/test-daemon.sh"
+    system "sh", "#{opt_prefix}/test/test-qos.sh"
   end
 end
