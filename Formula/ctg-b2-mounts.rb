@@ -22,7 +22,7 @@ class CtgB2Mounts < Formula
     keep_alive true
     run_type :immediate
     process_type :background
-    throttle_interval 15
+    restart_delay 15
     environment_variables PATH: std_service_path_env
     log_path var/"log/ctg-b2-mounts.log"
     error_log_path var/"log/ctg-b2-mounts.log"

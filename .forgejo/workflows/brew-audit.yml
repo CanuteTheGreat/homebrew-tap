@@ -1,0 +1,17 @@
+name: brew-audit
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  audit:
+    runs-on: linux-any
+    steps:
+      - uses: actions/checkout@v4
+      - name: brew audit (formula DSL load + audit) in homebrew/brew container
+        run: |
+          docker run --rm --label qa-brew-audit-${GITHUB_RUN_ID:-0} -v "$PWD:/src:ro" homebrew/brew:latest bash -c '
+            T=$(brew --repository)/Library/Taps/canutethegreat/homebrew-tap; mkdir -p $T; cp -a /src/. $T/; cd $T
+            git config --global user.email ci@x; git config --global user.name ci
+            git init -q 2>/dev/null; git add -A; git commit -qm x
+            export HOMEBREW_NO_AUTO_UPDATE=1 HOMEBREW_NO_INSTALL_FROM_API=1 HOMEBREW_NO_ANALYTICS=1
+            brew audit --tap canutethegreat/tap'

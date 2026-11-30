@@ -29,7 +29,7 @@ class CtgMacCiRunner < Formula
     run_type :immediate
     process_type :background
     nice 10
-    throttle_interval 15
+    restart_delay 15
     environment_variables PATH: std_service_path_env
     log_path var/"log/ctg-mac-ci-daemon.log"
     error_log_path var/"log/ctg-mac-ci-daemon.log"
