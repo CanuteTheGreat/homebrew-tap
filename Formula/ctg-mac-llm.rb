@@ -23,7 +23,6 @@ class CtgMacLlm < Formula
     keep_alive true
     run_type :immediate
     process_type :background
-    nice 10
     restart_delay 15
     environment_variables PATH: std_service_path_env
     log_path var/"log/ctg-mac-llm.log"
