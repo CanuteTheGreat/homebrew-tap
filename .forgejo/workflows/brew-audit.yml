@@ -7,7 +7,7 @@ jobs:
     runs-on: linux-any
     steps:
       - uses: actions/checkout@v4
-      - name: service DSL guard (no 'nice': undefined in Homebrew::Service)
+      - name: service DSL guard (no nice in Homebrew::Service)
         run: '! grep -nE "^[[:space:]]+nice[[:space:]]" Formula/*.rb'
       - name: brew audit (formula DSL load + audit) in homebrew/brew container
         run: |
