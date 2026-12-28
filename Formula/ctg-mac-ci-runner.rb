@@ -1,8 +1,8 @@
 class CtgMacCiRunner < Formula
-  desc "Forgejo CI runner VMs for a personal Mac: only at home, on AC, screen locked; all work in VMs"
+  desc "Forgejo CI runner VMs for a personal Mac: at home, on AC, not while a game runs; slots follow free resources; all work in VMs"
   homepage "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap"
-  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.1.10.tar.gz"
-  sha256 "83d58740d972a4c8001c425a4cbbc7f0349ca0bc3e0b6fbde8f758ef29ddda43"
+  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.1.11.tar.gz"
+  sha256 "3eea30a0f4abf609630b0ade20a4175269466111e8567377706c01b0b292a365"
   license "Apache-2.0"
 
   depends_on "forgejo-runner"
@@ -16,11 +16,25 @@ class CtgMacCiRunner < Formula
     prefix.install "vm", "test", "README.md"
     (etc/"ctg-mac-ci").mkpath
     conf = etc/"ctg-mac-ci/gate.conf"
-    # a 1.0.x conf (idle-minutes gate, 60 s polls) is replaced; the pinned home-router MAC is the same in the new one
-    File.write(conf, File.read("etc/gate.conf")) if !conf.exist? || conf.read.include?("IDLE_MIN")
+    # a conf without CONF_REV=2 (1.0.x idle-minutes gate, 1.1.x lock gate with a fixed VM_SLOTS) is replaced by the 1.1.11 one; the pinned home-router MAC and any
+    # custom VM_LABELS / MAC_IMAGE are carried over, the old file is kept as gate.conf.pre-1.1.11
+    if !conf.exist? || !conf.read.include?("CONF_REV=2")
+      fresh = File.read("etc/gate.conf")
+      if conf.exist?
+        old = conf.read
+        %w[HOME_GW_MAC VM_LABELS].each do |k|
+          m = old.match(/^#{k}=(\S+)/)
+          fresh = fresh.sub(/^#{k}=\S+/, "#{k}=#{m[1]}") if m
+        end
+        m = old.match(/^MAC_IMAGE=(\S+)/)
+        fresh = fresh.sub(/^# MAC_IMAGE=\S+/, "MAC_IMAGE=#{m[1]}") if m
+        FileUtils.cp conf, "#{conf}.pre-1.1.11"
+      end
+      File.write(conf, fresh)
+    end
   end
 
-  # One launchd job: the daemon polls the gate (15 s idle / 5 s running) and starts, freezes or cancels the VM runners itself. It holds a
+  # One launchd job: the daemon polls the gate (15 s idle / 5 s running) and starts, freezes or cancels the VM runners itself; Linux slots follow free memory/CPU. It holds a
   # caffeinate -i only while a job runs and the gate holds, so it never keeps the Mac awake otherwise. The registration token is NOT part of this formula
   # (/usr/local/etc/ctg-mac-ci/registration-token, root:wheel 600, read via sudo -n).
   service do
@@ -36,10 +50,11 @@ class CtgMacCiRunner < Formula
 
   def caveats
     <<~EOS
-      Gate and sizing: #{etc}/ctg-mac-ci/gate.conf (pinned home router MAC, idle minutes, VM size)
+      Gate and sizing: #{etc}/ctg-mac-ci/gate.conf (pinned home router MAC, memory floor, slot limits, VM size)
+      Back off: ctg-mac-ci pause [HOURS] (default 4, max 6) | resume | status. Games (Steam, DOSBox, GeForce NOW) pause agent work by themselves.
       Registration token (not managed here): ctg-mac-ci-token-fetch <one-shot URL> stores it root:wheel 600.
       Start: brew services start ctg-mac-ci-runner     Check: ctg-mac-ci-daemon status
-      Labels offered: macos-arm64 + macos-xcode-arm64 (Tart macOS VM with Xcode per job), VM_LABELS from gate.conf (default arm64 + linux-arm64; Lima VM per job, VM_SLOTS at once).
+      Labels offered: macos-arm64 + macos-xcode-arm64 (Tart macOS VM with Xcode per job), VM_LABELS from gate.conf (default arm64 + linux-arm64; Lima VM per job; the number of slots follows free memory and CPU, up to SLOTS_MAX).
       Everything lives in #{var}/ctg-mac-ci (VMs, caches, runner identities); remove it with: ctg-mac-ci-daemon purge
     EOS
   end
@@ -49,5 +64,6 @@ class CtgMacCiRunner < Formula
     system "sh", "#{opt_prefix}/test/test-register.sh"
     system "sh", "#{opt_prefix}/test/test-daemon.sh"
     system "sh", "#{opt_prefix}/test/test-qos.sh"
+    system "sh", "#{opt_prefix}/test/test-pause.sh"
   end
 end

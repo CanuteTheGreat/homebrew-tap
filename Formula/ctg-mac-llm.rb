@@ -1,8 +1,8 @@
 class CtgMacLlm < Formula
   desc "Ollama on a personal Mac only while it is on the home LAN (not VPN), on AC and idle"
   homepage "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap"
-  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-llm-1.1.0.tar.gz"
-  sha256 "8542f13b274717180df91a36c0c0e548e6f24b2a02d3a6befd32beeb31159bc2"
+  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-llm-1.1.1.tar.gz"
+  sha256 "eb205a872b992ac56b8077bab06e1efdf42f8095272602dbd0d54c2947a1f093"
   license "Apache-2.0"
 
   depends_on "ctg-mac-ci-runner" # the gate (ctg-mac-ci-gate) is reused, not copied
