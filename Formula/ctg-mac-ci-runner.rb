@@ -1,8 +1,8 @@
 class CtgMacCiRunner < Formula
   desc "Forgejo CI runner VMs for a personal Mac: at home, on AC, not while a game runs; slots follow free resources; all work in VMs"
   homepage "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap"
-  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.1.17.tar.gz"
-  sha256 "c92d0e9e46d32566096d0272fdc7e2728c62c85fc525575cd48d70ee3818540f"
+  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.1.18.tar.gz"
+  sha256 "1e89d17542b269c1c505e21eb480f3166af28153ef646a3152e637a38e8f9dae"
   license "Apache-2.0"
 
   depends_on "forgejo-runner"
@@ -66,5 +66,6 @@ class CtgMacCiRunner < Formula
     system "sh", "#{opt_prefix}/test/test-qos.sh"
     system "sh", "#{opt_prefix}/test/test-pause.sh"
     system "sh", "#{opt_prefix}/test/test-wake.sh"
+    system "sh", "#{opt_prefix}/test/test-slotstop.sh"
   end
 end
