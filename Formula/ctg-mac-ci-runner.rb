@@ -1,8 +1,8 @@
 class CtgMacCiRunner < Formula
   desc "Forgejo CI runner VMs for a personal Mac: at home, on AC, not while a game runs; slots follow free resources; all work in VMs"
   homepage "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap"
-  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.1.21.tar.gz"
-  sha256 "83c093c792c28bb24aca3f2c34f1f737b1e135d5b0f9337a475b27468700435c"
+  url "https://git.canutethegreat.com/CanuteTheGreat/homebrew-tap/raw/branch/main/Resources/ctg-mac-ci-runner-1.1.22.tar.gz"
+  sha256 "c453ac80e1cdae676d49318cf1c940f85e4b2278f0aa782c94f9a33b1e4670a8"
   license "Apache-2.0"
 
   depends_on "forgejo-runner"
